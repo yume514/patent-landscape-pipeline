@@ -1,0 +1,40 @@
+WITH ipc_matched AS (
+  SELECT DISTINCT
+    appln_id
+  FROM `grips-paper-analysis.patstat2025autumn.tls209_appln_ipc`
+  WHERE
+    REGEXP_CONTAINS(
+      UPPER(REPLACE(ipc_class_symbol, ' ', '')),
+      r'^(H04W|H04B|H04J|H04Q)'
+    )
+),
+
+text_prep AS (
+  SELECT
+    a.*,
+    t.*,
+    b.*
+  FROM `grips-paper-analysis.patstat2025autumn.tls201_appln` AS a
+  INNER JOIN ipc_matched AS i
+    ON a.appln_id = i.appln_id
+  LEFT JOIN `grips-paper-analysis.patstat2025autumn.tls202_appln_title` AS t
+    ON a.appln_id = t.appln_id
+  LEFT JOIN `grips-paper-analysis.patstat2025autumn.tls203_appln_abstr` AS b
+    ON a.appln_id = b.appln_id
+  WHERE
+    a.earliest_filing_id = a.appln_id
+)
+
+SELECT
+  *
+FROM text_prep
+WHERE
+  REGEXP_CONTAINS(
+    LOWER(CONCAT(COALESCE(appln_abstract, ''), ' ', COALESCE(appln_title, ''))),
+    r'(non-terrestrial|ntn|haps|leo|satellite)'
+  )
+  -- AND REGEXP_CONTAINS(
+  --   LOWER(CONCAT(COALESCE(appln_abstract, ''), ' ', COALESCE(appln_title, ''))),
+  --   r'(5g|6g|\bnr\b|3gpp)'
+  -- );
+  
