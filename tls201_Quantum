@@ -1,0 +1,28 @@
+WITH text_prep AS (
+  SELECT
+    a.appln_id,
+    a.docdb_family_id,
+    a.appln_auth,
+    a.appln_nr,
+    a.appln_kind,
+    a.earliest_filing_date,
+    a.earliest_filing_id,
+    t.appln_title,
+    t.appln_title_lg,
+    b.appln_abstract
+  FROM `grips-paper-analysis.patstat2025autumn.tls201_appln` AS a
+  LEFT JOIN `grips-paper-analysis.patstat2025autumn.tls202_appln_title` AS t
+    ON a.appln_id = t.appln_id
+  LEFT JOIN `grips-paper-analysis.patstat2025autumn.tls203_appln_abstr` AS b
+    ON a.appln_id = b.appln_id
+  WHERE
+    a.earliest_filing_id = a.appln_id
+)
+SELECT
+  *
+FROM text_prep
+WHERE
+  REGEXP_CONTAINS(
+    LOWER(CONCAT(COALESCE(appln_abstract, ''), ' ', COALESCE(appln_title, ''))),
+    r'(quantum|量子)'
+  );
